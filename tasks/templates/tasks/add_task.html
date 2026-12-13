@@ -1,0 +1,37 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Task - StudyMate</title>
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>StudyMate</h1>
+
+        <h2>Add a New Task</h2>
+        <p>Plan your work and stay organized.</p>
+
+        <div class="card form-card">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit">Save Task</button>
+
+                <a href="/" class="back-link">Back to Dashboard</a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

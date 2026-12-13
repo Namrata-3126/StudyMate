@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StudyMate Dashboard</title>
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>StudyMate</h1>
+
+        <h2>Welcome to StudyMate!</h2>
+        <p>Organize your studies. Manage your time.</p>
+        <a href="{% url 'add_task' %}" class="add-task-btn">
+    + Add New Task
+</a>
+
+        <h3>My Dashboard</h3>
+
+        <!-- Dashboard Cards -->
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Tasks</h3>
+                <p>{{ total_tasks }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Pending Tasks</h3>
+                <p>{{ pending_tasks }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Completed Tasks</h3>
+                <p>{{ completed_tasks }}</p>
+            </div>
+
+        </div>
+<!-- Search and Priority Filter -->
+
+<form method="GET" class="filter-form">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search tasks..."
+        value="{{ search_query }}"
+    >
+
+    <select name="priority">
+
+        <option value="">All Priorities</option>
+
+        <option value="High"
+            {% if priority_filter == 'High' %}selected{% endif %}>
+            High
+        </option>
+
+        <option value="Medium"
+            {% if priority_filter == 'Medium' %}selected{% endif %}>
+            Medium
+        </option>
+
+        <option value="Low"
+            {% if priority_filter == 'Low' %}selected{% endif %}>
+            Low
+        </option>
+
+    </select>
+
+    <button type="submit">Search</button>
+
+    <a href="/" class="back-link">Clear Filters</a>
+
+</form>
+        <!-- My Tasks Section -->
+        <h3>My Tasks</h3>
+
+        {% for task in tasks %}
+
+            <div class="card task-card">
+
+                <h3>{{ task.title }}</h3>
+
+                <p>{{ task.description }}</p>
+
+                <p>
+                    <p>
+    <strong>Due Date:</strong>
+    {{ task.due_date }}
+</p>
+
+<p>
+    <strong>Deadline Status:</strong>
+
+    {% if task.completed %}
+        <span class="deadline-completed">Completed</span>
+
+    {% elif task.due_date < today %}
+        <span class="deadline-overdue">Overdue</span>
+
+    {% elif task.due_date == today %}
+        <span class="deadline-today">Due Today</span>
+
+    {% else %}
+        <span class="deadline-upcoming">Upcoming</span>
+
+    {% endif %}
+</p>
+                
+
+                <p>
+                    <strong>Priority:</strong>
+                    {{ task.get_priority_display }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    {% if task.completed %}
+                        Completed
+                    {% else %}
+                        Pending
+                    {% endif %}
+                </p>
+
+                <!-- Complete Task Button -->
+                {% if not task.completed %}
+
+                    <form method="POST" action="{% url 'complete_task' task.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Mark as Completed</button>
+                    </form>
+
+                {% else %}
+
+                    <p>✔ Task Completed!</p>
+
+                {% endif %}
+
+                <!-- Edit Task Link -->
+                <a href="{% url 'edit_task' task.id %}">Edit Task</a>
+
+                <!-- Delete Task Button -->
+                <form method="POST"
+                      action="{% url 'delete_task' task.id %}"
+                      onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit">Delete Task</button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p>No tasks added yet!</p>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>
