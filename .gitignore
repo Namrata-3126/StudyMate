@@ -225,3 +225,5 @@ __marimo__/
 # StudyMate backup files
 tasks_backup.json
 tasks_backup_utf8.json
+# Django collected static files
+staticfiles/
